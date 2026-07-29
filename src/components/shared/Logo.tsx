@@ -1,0 +1,73 @@
+﻿import Image from "next/image";
+import Link from "next/link";
+
+interface LogoProps {
+  /** Tailwind sizing utilities applied to the logo image (height drives the size; width stays auto). */
+  className?: string;
+  /** Link target. Pass `null` to render the image without a link wrapper. */
+  href?: string | null;
+  /**
+   * Kept for backwards compatibility with call sites that still pass
+   * width/height. Ignored — the image always uses its true intrinsic ratio
+   * so the aspect ratio is preserved (no stretching, no CLS).
+   */
+  width?: number;
+  height?: number;
+  /** Eagerly preload the image (Next 16 replacement for the deprecated `priority`). */
+  preload?: boolean;
+}
+
+/**
+ * The brand wordmark asset and its TRUE intrinsic dimensions.
+ * `site-logo.png` is a wide horizontal wordmark (icon + "IPTV CZ").
+ * The real pixel ratio is 2000x500 (4:1) — declaring the correct ratio is
+ * essential so `w-auto` derives the proper width and the mark is never
+ * letterboxed/shrunk/stretched inside a mismatched box (and keeps CLS at zero).
+ * `?v=3` busts browser cache after the 2026-07-28 logo swap.
+ */
+const LOGO_SRC = "/images/site-logo.png?v=3";
+const LOGO_WIDTH = 2000;
+const LOGO_HEIGHT = 500;
+
+/**
+ * Single source of truth for the IPTV CZ brand mark.
+ *
+ * Renders the official brand image (`site-logo.png`) only. The image keeps its
+ * native aspect ratio and is sized via the `className` height utility — never
+ * stretched. The transparent PNG sits cleanly on the dark navbar/footer.
+ */
+const Logo = ({
+  className = "h-11 w-auto sm:h-12",
+  href = "/",
+  preload = false,
+}: LogoProps) => {
+  const mark = (
+    <Image
+      src={LOGO_SRC}
+      alt="IPTV CZ"
+      width={LOGO_WIDTH}
+      height={LOGO_HEIGHT}
+      preload={preload}
+      // Height-driven sizing keeps the true 3.57:1 ratio; w-auto follows it.
+      className={`w-auto object-contain transition-transform duration-300 group-hover:scale-105 ${className}`}
+    />
+  );
+
+  if (href === null) {
+    return (
+      <span className="group inline-flex shrink-0 items-center">{mark}</span>
+    );
+  }
+
+  return (
+    <Link
+      href={href}
+      className="group flex shrink-0 items-center"
+      aria-label="IPTV CZ – Domovská stránka"
+    >
+      {mark}
+    </Link>
+  );
+};
+
+export default Logo;
